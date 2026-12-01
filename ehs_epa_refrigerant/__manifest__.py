@@ -1,24 +1,25 @@
 {
     'name': 'EPA Refrigerant Account Records',
-    'version': '19.0.1.0.0',
+    'version': '19.0.2.0.0',
     'category': 'Sales/Sales',
-    'summary': 'Private, reviewed EPA 608 certification files on customer accounts',
+    'summary': 'EPA 608 account evidence, refrigerant sale checks and retailer logs',
     'description': """
-EPA account records — first implementation stage
-================================================
-Records Section 608 certification and employer evidence on the commercial
-customer account. Reviewed versions are retained, private, and protected
-against replacement or deletion. Company contacts share the account file.
+Private, retained EPA account evidence, category-based sales restrictions,
+invoice and handover records, and PDF/Excel retailer logs. Controls default OFF
+and require reviewed company/product setup before enablement. Optional website
+and POS bridges install with their respective sales applications.
 
-This stage does NOT yet enforce refrigerant sales restrictions or produce
-the retailer sales log. Do not use account status as a substitute for those
-controls until the subsequent integration stages have been deployed.
+Custom payment/credit integrations require Staging verification before use.
+See README for deployment prerequisites and unresolved-document limitations.
     """,
-    'depends': ['sales_team', 'web'],
+    'depends': ['sale_management', 'sale_stock', 'stock_account', 'account_payment', 'web'],
+    'external_dependencies': {'python': ['xlsxwriter']},
     'data': [
         'security/epa_security.xml',
         'security/ir.model.access.csv',
         'views/res_partner_views.xml',
+        'views/epa_views.xml',
+        'reports/epa_reports.xml',
     ],
     'assets': {
         'web.assets_backend': [
@@ -28,6 +29,7 @@ controls until the subsequent integration stages have been deployed.
         ],
         'web.assets_tests': [
             'ehs_epa_refrigerant/static/tests/tours/epa_account.js',
+            'ehs_epa_refrigerant/static/tests/tours/epa_controls.js',
         ],
     },
     'installable': True,

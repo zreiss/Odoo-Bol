@@ -11,7 +11,7 @@
     </t>
     <t t-name="ehs_epa_refrigerant.Account">
         <section class="ehs-epa-account" aria-label="EPA certification file">
-            <p class="alert alert-info mb-3">Account-file setup only: refrigerant sales restrictions and the sales log are not active in this version.</p>
+            <p class="alert alert-info mb-3">Refrigerant restrictions apply only after EPA Controls are configured and enabled for the operating company. Verify the account proof before approving a refrigerant purchase.</p>
             <p t-if="!props.record.resId">Save this customer first, then open EPA 608 to enter the account license.</p>
             <p t-elif="state.loading" role="status">Loading the account certification file…</p>
             <t t-elif="state.data">

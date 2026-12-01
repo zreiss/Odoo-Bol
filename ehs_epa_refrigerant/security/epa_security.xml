@@ -19,4 +19,14 @@
         <field name="model_id" ref="model_ehs_epa_credential"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_epa_log_company" model="ir.rule">
+        <field name="name">EPA sale evidence: allowed companies</field>
+        <field name="model_id" ref="model_ehs_epa_sale_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_epa_export_company" model="ir.rule">
+        <field name="name">EPA exports: allowed companies</field>
+        <field name="model_id" ref="model_ehs_epa_log_export"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

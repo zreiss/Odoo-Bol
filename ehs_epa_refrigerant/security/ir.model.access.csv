@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_epa_user,epa.account.user,model_ehs_epa_credential,group_epa_user,1,1,1,0
+access_epa_log,epa.sale.log.user,model_ehs_epa_sale_log,group_epa_user,1,0,0,0
+access_epa_export,epa.log.export.user,model_ehs_epa_log_export,group_epa_user,1,1,1,1
