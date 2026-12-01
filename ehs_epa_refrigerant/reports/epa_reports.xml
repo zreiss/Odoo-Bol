@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_epa_log">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc">
+            <t t-call="web.basic_layout"><div class="page" style="font-family: sans-serif; color:#17232d;">
+                <h2 style="font-size:18pt;margin-bottom:3mm;"><span t-field="doc.company_id.name"/> — EPA Refrigerant Retailer Log</h2>
+                <p style="font-size:9pt;"><span t-field="doc.date_from"/> to <span t-field="doc.date_to"/> · Source: <t t-out="source_url"/> · Generated: <t t-out="generated_at"/> UTC</p>
+                <p style="font-size:9pt;">Retain sales records and supporting purchaser proof for at least 3 years after the sale. This is a retailer recordkeeping aid, not an official EPA form.</p>
+                <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt;">
+                    <thead style="display:table-header-group;"><tr><th t-foreach="columns" t-as="column" t-att-style="'border:1px solid #65717b;padding:3px;vertical-align:top;background:#e7edf0;' + ('width:14%;' if column[0] == 'notes' else '')"><t t-out="column[1]"/></th></tr></thead>
+                    <tbody><tr t-foreach="rows_by_doc[doc.id]" t-as="row" style="page-break-inside:avoid;">
+                        <td t-foreach="columns" t-as="column" style="border:1px solid #9aa5ad;padding:3px;vertical-align:top;word-wrap:break-word;"><t t-out="row[column[0]]"/></td>
+                    </tr><tr t-if="not rows_by_doc[doc.id]"><td colspan="13" style="border:1px solid #9aa5ad;padding:12px;">No refrigerant sales in this period.</td></tr></tbody>
+                </table>
+                <p style="font-size:9pt;margin-top:4mm;">Quantities are net refrigerant pounds, not shipping weight. Different refrigerants/container sizes use separate rows. Credits and physical returns are adjustment-only rows: original gross sales are retained; do not subtract a return and its credit twice. Review-required entries disclose missing source allocation instead of invented quantities.</p>
+                <div class="footer" style="font-size:9pt;text-align:right;">EPA Refrigerant Sales Log — continuation headers repeat · Page <span class="page"/> of <span class="topage"/></div>
+            </div></t>
+        </t></t>
+    </template>
+    <record id="paperformat_epa_log" model="report.paperformat">
+        <field name="name">EPA Log — Letter Landscape</field><field name="format">Letter</field><field name="orientation">Landscape</field>
+        <field name="margin_top">10</field><field name="margin_bottom">14</field><field name="margin_left">6</field><field name="margin_right">6</field><field name="header_spacing">4</field>
+    </record>
+    <record id="action_report_epa_log" model="ir.actions.report">
+        <field name="name">EPA Refrigerant Retailer Log</field><field name="model">ehs.epa.log.export</field>
+        <field name="report_type">qweb-pdf</field><field name="report_name">ehs_epa_refrigerant.report_epa_log</field>
+        <field name="paperformat_id" ref="paperformat_epa_log"/><field name="group_ids" eval="[(4, ref('group_epa_user'))]"/>
+    </record>
+    <template id="report_epa_account">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="customer"><t t-set="company" t-value="env.company"/>
+            <t t-set="account" t-value="customer.commercial_partner_id"/>
+            <t t-set="credential" t-value="env['ehs.epa.credential'].search([('partner_id','=',account.id),('company_id','=',company.id),('current','=',True)],limit=1)"/>
+            <t t-call="web.basic_layout"><div class="page" style="font-family:sans-serif;font-size:11pt;color:#17232d;">
+                <h2 t-field="company.name"/><h3>EPA Customer / Account Certification File</h3>
+                <p>Retailer recordkeeping aid, not an official EPA form. Retain supporting proof for at least 3 years after the last sale relying on it.</p>
+                <table class="table table-sm"><tbody>
+                    <tr><th>Customer / Company Name</th><td><span t-field="account.name"/></td></tr>
+                    <tr><th>Account #</th><td><span t-field="account.ref"/></td></tr>
+                    <tr><th>Business Address / City / State / ZIP</th><td><span t-field="account.contact_address"/></td></tr>
+                    <tr><th>Account file status</th><td><span t-if="credential" t-field="credential.state"/><span t-else="">Missing information</span></td></tr>
+                    <tr><th>Certified Technician Name</th><td><span t-field="credential.technician_name"/></td></tr>
+                    <tr><th>Certification Type</th><td>Section 608 — <span t-field="credential.credential_type"/></td></tr>
+                    <tr><th>Certification No.</th><td><span t-field="credential.number"/></td></tr>
+                    <tr><th>Copy on File</th><td><t t-out="'Yes' if credential.certificate_front else 'No'"/></td></tr>
+                    <tr><th>Employer Evidence on File</th><td><t t-out="('Yes' if credential.employer_proof else 'No') if account.is_company else 'N/A — purchaser is technician'"/></td></tr>
+                    <tr><th>Authorized Buyers List</th><td><t t-out="'Yes' if credential.authorized_buyers else 'No'"/></td></tr>
+                    <tr><th>Resale Statement on File</th><td>N/A — resale-only exception not enabled</td></tr>
+                    <tr><th>Last Verified</th><td><span t-field="credential.verified_at"/> · <span t-field="credential.verified_by"/></td></tr>
+                </tbody></table>
+                <p>Section 608 credentials do not expire. Notify the retailer if the qualifying technician leaves the company. This printed summary does not replace the retained certification and employer proof.</p>
+            </div></t>
+        </t></t>
+    </template>
+    <record id="action_report_epa_account" model="ir.actions.report">
+        <field name="name">EPA Account File</field><field name="model">res.partner</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">ehs_epa_refrigerant.report_epa_account</field><field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_type">report</field><field name="group_ids" eval="[(4, ref('group_epa_user'))]"/>
+    </record>
+</odoo>
