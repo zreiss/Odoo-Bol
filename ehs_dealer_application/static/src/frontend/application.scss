@@ -1,0 +1,42 @@
+.ehs-application {
+    --ehs-ink: #172b40;
+    --ehs-muted: #465668;
+    --ehs-rule: #b5c2ce;
+    --ehs-accent: #155080;
+    --ehs-error: #a01622;
+    color: var(--ehs-ink);
+    background: #fff;
+    font-size: 1rem;
+    .container { max-width: 960px; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); color: var(--ehs-ink); }
+    h2, legend { color: var(--ehs-ink); }
+    a { color: var(--ehs-accent); text-decoration: underline; }
+    .ehs-eyebrow { font-size: .78rem; letter-spacing: .1em; font-weight: 700; }
+    .ehs-intro { border-bottom: 3px solid var(--ehs-accent); }
+    .ehs-section { padding: 2rem 0; border-bottom: 1px solid var(--ehs-rule); min-width: 0; }
+    legend { float: none; width: auto; font-size: 1.45rem; font-weight: 650; margin-bottom: 1.25rem; }
+    .ehs-section-number { color: var(--ehs-muted); margin-right: .5rem; font-size: .9rem; }
+    .ehs-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem 1.5rem; }
+    .ehs-field { min-width: 0; }
+    .ehs-field-wide { grid-column: 1 / -1; }
+    .form-label { font-weight: 600; color: var(--ehs-ink); }
+    .form-control, .form-select { min-height: 44px; color: var(--ehs-ink); background-color: #fff; border-color: #788b9e; }
+    [aria-invalid="true"] { border-color: var(--ehs-error); }
+    .ehs-hint { color: var(--ehs-muted); }
+    .ehs-error { color: var(--ehs-error); }
+    .ehs-legal { line-height: 1.7; padding: 1.25rem; background: #f2f5f7; border-left: 3px solid var(--ehs-accent); }
+    .ehs-signature { max-width: 620px; padding: .75rem; border: 1px solid var(--ehs-rule); }
+    .ehs-signature canvas { max-width: 100%; touch-action: none; }
+    .ehs-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    .btn-primary { background: var(--ehs-accent); border-color: var(--ehs-accent); color: #fff; text-decoration: none; }
+    .btn-primary:hover { background: #103e64; }
+    :focus-visible { outline: 3px solid #155080; outline-offset: 3px; }
+    .form-check-input { border-color: #788b9e; }
+    .form-check-input:checked { background-color: var(--ehs-accent); border-color: var(--ehs-accent); }
+    @media (max-width: 575px) {
+        .ehs-fields { grid-template-columns: minmax(0, 1fr); }
+        .ehs-section { padding: 1.5rem 0; }
+        .ehs-submit .btn { width: 100%; }
+        .ehs-signature { padding: .25rem; }
+    }
+}

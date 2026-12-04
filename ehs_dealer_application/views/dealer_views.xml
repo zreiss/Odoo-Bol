@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+ <record id="view_application_list" model="ir.ui.view">
+  <field name="name">ehs.dealer.application.list</field><field name="model">ehs.dealer.application</field>
+  <field name="arch" type="xml"><list create="0" edit="0" delete="0" decoration-success="state == 'approved'" decoration-muted="state == 'rejected'">
+   <field name="name"/><field name="create_date" string="Submitted"/><field name="owner_email"/><field name="owner_phone" optional="show"/><field name="business_type" optional="show"/>
+   <field name="state" widget="badge"/><field name="company_id" groups="base.group_multi_company" optional="hide"/>
+  </list></field>
+ </record>
+ <record id="view_application_search" model="ir.ui.view">
+  <field name="name">ehs.dealer.application.search</field><field name="model">ehs.dealer.application</field>
+  <field name="arch" type="xml"><search><field name="name"/><field name="owner_email"/>
+   <filter name="pending" string="Pending Review" domain="[('state', '=', 'pending')]"/>
+   <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+   <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+   <separator/><filter name="group_status" string="Status" context="{'group_by': 'state'}"/>
+  </search></field>
+ </record>
+ <record id="view_application_form" model="ir.ui.view">
+  <field name="name">ehs.dealer.application.form</field><field name="model">ehs.dealer.application</field>
+  <field name="arch" type="xml"><form create="0" delete="0" edit="0" class="ehs-dealer-review-form">
+   <header><field name="state" widget="statusbar" statusbar_visible="pending,approved,rejected" readonly="1"/></header>
+   <sheet>
+    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+    <group><group><field name="partner_id" readonly="1"/><field name="create_date" string="Submitted" readonly="1"/></group>
+     <group><field name="owner_email" readonly="1"/><field name="owner_phone" readonly="1"/><field name="company_id" groups="base.group_multi_company" readonly="1"/></group></group>
+    <widget name="ehs_dealer_review" groups="ehs_dealer_application.group_dealer_reviewer"/>
+    <group string="Review decision" invisible="state == 'pending'"><field name="reviewed_by"/><field name="reviewed_at"/><field name="review_note" readonly="1"/></group>
+    <notebook>
+<page string="Company information" name="details_0"><group>
+<field name="street" readonly="1"/>
+<field name="city" readonly="1"/>
+<field name="state_name" readonly="1"/>
+<field name="zip" readonly="1"/>
+<field name="tax_id" readonly="1"/>
+<field name="epa_certified" readonly="1"/>
+<field name="epa_type" readonly="1"/>
+<field name="epa_number" readonly="1"/>
+<field name="business_type" readonly="1"/>
+<field name="sales_rep" readonly="1"/>
+<field name="sales_rep_extension" readonly="1"/>
+</group></page>
+<page string="Contact information" name="details_1"><group>
+<field name="owner_first_name" readonly="1"/>
+<field name="owner_last_name" readonly="1"/>
+<field name="owner_phone" readonly="1"/>
+<field name="owner_fax" readonly="1"/>
+<field name="owner_email" readonly="1"/>
+<field name="buyer_first_name" readonly="1"/>
+<field name="buyer_last_name" readonly="1"/>
+<field name="buyer_phone" readonly="1"/>
+<field name="buyer_fax" readonly="1"/>
+<field name="buyer_email" readonly="1"/>
+<field name="manager_first_name" readonly="1"/>
+<field name="manager_last_name" readonly="1"/>
+<field name="manager_phone" readonly="1"/>
+<field name="manager_fax" readonly="1"/>
+<field name="manager_email" readonly="1"/>
+</group></page>
+<page string="Organization and operations" name="details_2"><group>
+<field name="organization" readonly="1"/>
+<field name="incorporation_date" readonly="1"/>
+<field name="incorporation_state" readonly="1"/>
+<field name="bankrupt" readonly="1"/>
+<field name="bankruptcy_explanation" readonly="1"/>
+<field name="location_type" readonly="1"/>
+<field name="occupancy" readonly="1"/>
+<field name="employees" readonly="1"/>
+<field name="years_operation" readonly="1"/>
+<field name="trucks" readonly="1"/>
+<field name="technicians" readonly="1"/>
+<field name="duns" readonly="1"/>
+<field name="annual_sales" readonly="1"/>
+<field name="annual_sales_other" readonly="1"/>
+</group></page>
+<page string="Trade and bank references" name="references">
+<group string="Trade reference 1">
+<field name="trade_1_name" readonly="1"/>
+<field name="trade_1_street" readonly="1"/>
+<field name="trade_1_city" readonly="1"/>
+<field name="trade_1_state" readonly="1"/>
+<field name="trade_1_zip" readonly="1"/>
+<field name="trade_1_phone" readonly="1"/>
+<field name="trade_1_fax" readonly="1"/>
+<field name="trade_1_business" readonly="1"/>
+<field name="trade_1_terms" readonly="1"/>
+</group>
+<group string="Trade reference 2">
+<field name="trade_2_name" readonly="1"/>
+<field name="trade_2_street" readonly="1"/>
+<field name="trade_2_city" readonly="1"/>
+<field name="trade_2_state" readonly="1"/>
+<field name="trade_2_zip" readonly="1"/>
+<field name="trade_2_phone" readonly="1"/>
+<field name="trade_2_fax" readonly="1"/>
+<field name="trade_2_business" readonly="1"/>
+<field name="trade_2_terms" readonly="1"/>
+</group>
+<group string="Trade reference 3">
+<field name="trade_3_name" readonly="1"/>
+<field name="trade_3_street" readonly="1"/>
+<field name="trade_3_city" readonly="1"/>
+<field name="trade_3_state" readonly="1"/>
+<field name="trade_3_zip" readonly="1"/>
+<field name="trade_3_phone" readonly="1"/>
+<field name="trade_3_fax" readonly="1"/>
+<field name="trade_3_business" readonly="1"/>
+<field name="trade_3_terms" readonly="1"/>
+</group>
+<group string="Trade reference 4">
+<field name="trade_4_name" readonly="1"/>
+<field name="trade_4_street" readonly="1"/>
+<field name="trade_4_city" readonly="1"/>
+<field name="trade_4_state" readonly="1"/>
+<field name="trade_4_zip" readonly="1"/>
+<field name="trade_4_phone" readonly="1"/>
+<field name="trade_4_fax" readonly="1"/>
+<field name="trade_4_business" readonly="1"/>
+<field name="trade_4_terms" readonly="1"/>
+</group>
+<group string="Bank reference 1">
+<field name="bank_1_name" readonly="1"/>
+<field name="bank_1_street" readonly="1"/>
+<field name="bank_1_city" readonly="1"/>
+<field name="bank_1_state" readonly="1"/>
+<field name="bank_1_zip" readonly="1"/>
+<field name="bank_1_account_type" readonly="1"/>
+<field name="bank_1_account_number" readonly="1"/>
+<field name="bank_1_contact" readonly="1"/>
+<field name="bank_1_phone" readonly="1"/>
+<field name="bank_1_fax" readonly="1"/>
+</group>
+<group string="Bank reference 2">
+<field name="bank_2_name" readonly="1"/>
+<field name="bank_2_street" readonly="1"/>
+<field name="bank_2_city" readonly="1"/>
+<field name="bank_2_state" readonly="1"/>
+<field name="bank_2_zip" readonly="1"/>
+<field name="bank_2_account_type" readonly="1"/>
+<field name="bank_2_account_number" readonly="1"/>
+<field name="bank_2_contact" readonly="1"/>
+<field name="bank_2_phone" readonly="1"/>
+<field name="bank_2_fax" readonly="1"/>
+</group>
+</page><page string="Documents and signatures" name="documents"><group string="Private documents">
+<field name="incorporation_filename" invisible="1"/><field name="incorporation_file" filename="incorporation_filename" readonly="1"/>
+<field name="resale_filename" invisible="1"/><field name="resale_file" filename="resale_filename" readonly="1"/>
+<field name="financial_filename" invisible="1"/><field name="financial_file" filename="financial_filename" readonly="1"/>
+</group><group string="Credit authorization"><field name="credit_terms" readonly="1"/>
+<field name="signer_name" readonly="1"/>
+<field name="signer_title" readonly="1"/>
+<field name="signed_date" readonly="1"/>
+<field name="credit_consent" readonly="1"/><field name="application_signature" widget="image" readonly="1"/></group><group string="Personal guarantee"><field name="guarantee_terms" readonly="1"/>
+<field name="guarantor_name" readonly="1"/>
+<field name="guarantee_date" readonly="1"/>
+<field name="guarantor_address" readonly="1"/>
+<field name="guarantor_phone" readonly="1"/>
+<field name="guarantee_consent" readonly="1"/><field name="guarantee_signature" widget="image" readonly="1"/></group></page>
+    </notebook>
+   </sheet>
+  </form></field>
+ </record>
+ <record id="action_dealer_applications" model="ir.actions.act_window">
+  <field name="name">Dealer Applications</field><field name="res_model">ehs.dealer.application</field>
+  <field name="view_mode">list,form</field><field name="path">dealer-applications</field>
+  <field name="context">{'search_default_pending': 1}</field>
+  <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No applications waiting for review</p><p>Share the dealer application link on your website: <a href="/dealer-application" target="_blank">Open dealer application</a>. Remove the Pending Review filter to see reviewed applications.</p></field>
+ </record>
+ <menuitem id="menu_dealer_applications" name="Dealer Applications" parent="contacts.menu_contacts" action="action_dealer_applications" sequence="10" groups="group_dealer_reviewer"/>
+ <record id="partner_review_status" model="ir.ui.view">
+  <field name="name">res.partner.dealer.review.status</field><field name="model">res.partner</field><field name="inherit_id" ref="base.view_partner_form"/>
+  <field name="arch" type="xml"><xpath expr="//field[@name='company_type']" position="after">
+   <field name="dealer_review_state" widget="badge" readonly="1" invisible="not dealer_review_state" groups="base.group_user"/>
+  </xpath></field>
+ </record>
+</odoo>

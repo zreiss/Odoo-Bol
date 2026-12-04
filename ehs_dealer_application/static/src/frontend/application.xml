@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="ehs_dealer_application.Signature">
+        <div class="ehs-signature" t-ref="root">
+            <NameAndSignature signature="signature" mode="'draw'" noInputName="true" fontColor="'black'"/>
+            <input type="hidden" t-att-name="props.fieldName"/>
+            <p t-if="state.error" class="ehs-error" role="alert" t-out="state.error"/>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="ehs_dealer_application.Review">
+        <div class="ehs-review mb-3" t-if="props.record.data.state === 'pending'">
+            <label class="form-label fw-bold" for="ehs-review-note">Internal review note (required to reject)</label>
+            <textarea id="ehs-review-note" class="form-control mb-2" maxlength="4000" rows="2" t-model="state.note" t-att-disabled="state.busy"/>
+            <p class="text-danger" role="alert" t-if="state.error" t-out="state.error"/>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-primary ehs-approve" t-att-disabled="state.busy" t-on-click="() => this.decide('approved')">
+                    <t t-if="state.busy">Recording decision…</t><t t-else="">Approve</t>
+                </button>
+                <button type="button" class="btn btn-secondary ehs-reject" t-att-disabled="state.busy" t-on-click="() => this.decide('rejected')">Reject</button>
+            </div>
+            <p class="text-body-secondary mt-2 mb-0">Review status only. This decision does not change sales permissions, credit limits or payment terms.</p>
+        </div>
+    </t>
+</templates>

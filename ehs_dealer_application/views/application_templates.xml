@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="application_input" name="Dealer application field">
+        <div t-att-class="'ehs-field ehs-field-wide' if spec['kind'] == 'text' else 'ehs-field'">
+            <label t-att-for="spec['name']" class="form-label">
+                <t t-out="spec['label']"/><span t-if="spec['required']" aria-label="required"> *</span>
+            </label>
+            <select t-if="spec['kind'] == 'selection'" class="form-select"
+                    t-att-name="spec['name']" t-att-id="spec['name']" t-att-required="spec['required']"
+                    t-att-aria-invalid="'true' if errors.get(spec['name']) else 'false'">
+                <option value="">Choose an option</option>
+                <option t-foreach="spec['options']" t-as="option" t-att-value="option[0]"
+                        t-att-selected="values.get(spec['name']) == option[0]"><t t-out="option[1]"/></option>
+            </select>
+            <textarea t-elif="spec['kind'] == 'text'" class="form-control" rows="3" maxlength="4000"
+                      t-att-name="spec['name']" t-att-id="spec['name']"
+                      t-att-aria-invalid="'true' if errors.get(spec['name']) else 'false'"><t t-out="values.get(spec['name'], '')"/></textarea>
+            <input t-else="" class="form-control" t-att-name="spec['name']" t-att-id="spec['name']"
+                   t-att-type="'number' if spec['kind'] in ('integer', 'money') else ('text' if spec['kind'] == 'char' else spec['kind'])"
+                   t-att-min="'0' if spec['kind'] in ('integer', 'money') else None"
+                   t-att-step="'0.01' if spec['kind'] == 'money' else ('1' if spec['kind'] == 'integer' else None)"
+                   t-att-maxlength="255" t-att-required="spec['required']" t-att-value="values.get(spec['name'], '')"
+                   t-att-aria-invalid="'true' if errors.get(spec['name']) else 'false'"/>
+            <p t-if="errors.get(spec['name'])" class="ehs-error mt-1 mb-0" role="alert" t-out="errors[spec['name']]"/>
+        </div>
+    </template>
+
+    <template id="application_page" name="Eastern HVAC Dealer Application">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Dealer Application | Eastern HVAC Supply</t>
+            <t t-set="meta_description">Apply for an Eastern HVAC Supply dealer account. Submit your business, EPA and credit application for review.</t>
+            <div id="wrap" class="ehs-application">
+                <section class="ehs-intro container py-5">
+                    <p class="ehs-eyebrow">EASTERN HVAC SUPPLY · DEALER SERVICES</p>
+                    <h1>Dealer application</h1>
+                    <p class="lead">Tell us about your business. Our team will review your application before recording an approval.</p>
+                    <p>Have your certificate of incorporation, resale certificate and recent financial statement ready.
+                        No website login is created. Fields marked * are required.</p>
+                    <p class="mb-0">Need help? <a href="mailto:info@easternhvacsupply.com">info@easternhvacsupply.com</a> · <a href="tel:7183041720">(718) 304-1720</a></p>
+                </section>
+                <section class="container pb-5">
+                    <div t-if="errors" class="alert alert-danger ehs-errors" role="alert" tabindex="-1">
+                        <h2 class="h5">Please check your application</h2>
+                        <p t-if="errors.get('form')" t-out="errors['form']"/>
+                        <p>Correct the highlighted answers below. For your privacy, documents and signatures must be supplied again after an error.</p>
+                        <ul class="mb-0">
+                            <li t-foreach="errors.items()" t-as="error"><a t-att-href="'#' + error[0]"><t t-out="error[1]"/></a></li>
+                        </ul>
+                        <a t-if="not form_token" href="/dealer-application">Open a new application</a>
+                    </div>
+                    <form id="ehs-dealer-form" action="/dealer-application/submit" method="post"
+                          enctype="multipart/form-data" data-captcha="dealer_application" autocomplete="off">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="form_token" t-att-value="form_token"/>
+                        <div class="ehs-honeypot" aria-hidden="true">
+                            <label for="website_url">Leave this field blank</label>
+                            <input id="website_url" name="website_url" tabindex="-1" autocomplete="off"/>
+                        </div>
+                        <fieldset t-foreach="sections" t-as="section" class="ehs-section">
+                            <legend><span class="ehs-section-number" t-out="'%02d' % (section_index + 1)"/> <t t-out="section[0]"/></legend>
+                            <p t-if="section_index == 0" class="ehs-hint">If EPA certified is Yes, include the EPA Type and certification number.</p>
+                            <p t-if="section_index == 3" class="ehs-hint">Provide up to four trade references and two bank references. Unused references can be left blank.</p>
+                            <div class="ehs-fields">
+                                <t t-foreach="section[1]" t-as="spec" t-call="ehs_dealer_application.application_input"/>
+                            </div>
+                        </fieldset>
+                        <fieldset class="ehs-section">
+                            <legend>Supporting documents</legend>
+                            <p class="ehs-hint">PDF, PNG or JPG; maximum 5 MB per document. Documents are available only to authorized reviewers. If a document does not apply, leave it blank.</p>
+                            <div t-foreach="uploads" t-as="upload" class="mb-4">
+                                <label class="form-label" t-att-for="upload[0]" t-out="upload[1]"/>
+                                <input class="form-control" type="file" accept=".pdf,.png,.jpg,.jpeg"
+                                       t-att-id="upload[0]" t-att-name="upload[0]"/>
+                                <p t-if="errors.get(upload[0])" class="ehs-error" t-out="errors[upload[0]]"/>
+                            </div>
+                        </fieldset>
+                        <fieldset class="ehs-section">
+                            <legend>Credit authorization</legend>
+                            <p class="ehs-legal" t-out="credit_terms"/>
+                            <div class="ehs-fields">
+                                <t t-foreach="signer_fields[:3]" t-as="spec" t-call="ehs_dealer_application.application_input"/>
+                            </div>
+                            <div id="credit_consent" class="form-check my-4">
+                                <input id="credit_accept" name="credit_consent" value="yes" type="checkbox" required="required" class="form-check-input"/>
+                                <label for="credit_accept" class="form-check-label">I have read the credit authorization above and agree to sign it electronically. *</label>
+                            </div>
+                            <div id="application_signature">
+                                <p class="form-label">Application signature — draw below *</p>
+                                <owl-component name="ehs_dealer_application.Signature" props="{&quot;fieldName&quot;: &quot;application_signature&quot;}"/>
+                                <p t-if="errors.get('application_signature')" class="ehs-error" t-out="errors['application_signature']"/>
+                            </div>
+                        </fieldset>
+                        <fieldset class="ehs-section">
+                            <legend>Personal guarantee (by owner)</legend>
+                            <p class="ehs-legal" t-out="guarantee_terms"/>
+                            <div class="ehs-fields">
+                                <t t-foreach="signer_fields[3:]" t-as="spec" t-call="ehs_dealer_application.application_input"/>
+                            </div>
+                            <div id="guarantee_consent" class="form-check my-4">
+                                <input id="guarantee_accept" name="guarantee_consent" value="yes" type="checkbox" required="required" class="form-check-input"/>
+                                <label for="guarantee_accept" class="form-check-label">I am the owner / guarantor, have read the personal guarantee above, and agree to sign it electronically. *</label>
+                            </div>
+                            <div id="guarantee_signature">
+                                <p class="form-label">Owner / guarantor signature — draw below *</p>
+                                <owl-component name="ehs_dealer_application.Signature" props="{&quot;fieldName&quot;: &quot;guarantee_signature&quot;}"/>
+                                <p t-if="errors.get('guarantee_signature')" class="ehs-error" t-out="errors['guarantee_signature']"/>
+                            </div>
+                        </fieldset>
+                        <div class="ehs-submit py-4">
+                            <p>Your application will be marked Pending Review. Submitting this form does not grant credit terms or create a website login.</p>
+                            <button type="submit" class="btn btn-primary btn-lg">Submit application</button>
+                            <noscript><p>JavaScript is needed to sign this application. Please enable it or contact us for assistance.</p></noscript>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="application_received" name="Dealer application received">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Application Received | Eastern HVAC Supply</t>
+            <div id="wrap" class="ehs-application">
+                <section class="container py-5 ehs-received">
+                    <p class="ehs-eyebrow">EASTERN HVAC SUPPLY · DEALER SERVICES</p>
+                    <h1>Application received</h1>
+                    <p class="lead">Thank you. Your dealer application is pending review by our team.</p>
+                    <p>No website login has been created and credit terms have not been granted.</p>
+                    <p>Questions? <a href="mailto:info@easternhvacsupply.com">info@easternhvacsupply.com</a> · <a href="tel:7183041720">(718) 304-1720</a></p>
+                    <a href="/" class="btn btn-primary">Return to website</a>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>
